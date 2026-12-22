@@ -1,0 +1,17 @@
+name: Tell Bing about updates (IndexNow)
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send all sitemap URLs to IndexNow
+        run: |
+          sleep 120
+          KEY=7c1e4f0b9a2d4863b5f7e0c8d1a96324
+          URLS=$(curl -fsS https://virudo.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          jq -nc --arg k "$KEY" --argjson u "$URLS" '{host:"virudo.com",key:$k,keyLocation:("https://virudo.com/"+$k+".txt"),urlList:$u}' > body.json
+          curl -sS -o /dev/null -w '%{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @body.json | tee code
+          grep -qE '^20[02]$' code
