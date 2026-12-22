@@ -1,6 +1,7 @@
-import re,pathlib,json,datetime
+import re,pathlib,json,datetime,hashlib
 from articles import A,DATES,VIDEO
 HERE=pathlib.Path(__file__).parent
+ver=lambda sl:'/img/'+sl+'.webp?v='+hashlib.md5((HERE.parent/'img'/(sl+'.webp')).read_bytes()).hexdigest()[:8]
 day=lambda sl:DATES.get(sl,'2026-12-22')
 long=lambda d:(lambda x:f'{x:%B} {x.day}, {x.year}')(datetime.date.fromisoformat(d))
 A=sorted(A,key=lambda a:day(a[1]),reverse=True)
@@ -55,15 +56,15 @@ CH={
 LINKS={('ai','TikTok'):'https://www.tiktok.com/@virudo.ai',('ai','Instagram'):'https://www.instagram.com/virudoai/',('ai','YouTube'):'https://www.youtube.com/@virudoai',
 ('money','TikTok'):'https://www.tiktok.com/@virudo.money0',('money','Instagram'):'https://www.instagram.com/virudomoney/',('money','YouTube'):'https://www.youtube.com/channel/UC1TlR6ihn19bBcd2L4Up66A',
 ('work','TikTok'):'https://www.tiktok.com/@virudo.work',('work','Instagram'):'https://www.instagram.com/virudowork/',('work','YouTube'):'https://www.youtube.com/channel/UCye-uBAoTr_MQTis7RFL0Kw'}
-def acard(a,h='h3'):
+def acard(a,h='h3',eager=False):
     k,sl,t,d,alt,_=a
-    return f'<a class="art" href="/{k}/{sl}/"><img src="/img/{sl}.webp" width="960" height="640" loading="lazy" alt="{alt}"><span class="k" style="background:{CH[k]["bg"]}">{CH[k]["n"]}</span><{h}>{t}</{h}><p>{d}</p></a>'
-def arts(L): return '<div class="arts">'+''.join(acard(a) for a in L)+'</div>'
+    return f'<a class="art" href="/{k}/{sl}/"><img src="{ver(sl)}" width="960" height="640"{"" if eager else " loading=lazy"} alt="{alt}"><span class="k" style="background:{CH[k]["bg"]}">{CH[k]["n"]}</span><{h}>{t}</{h}><p>{d}</p></a>'
+def arts(L,top=0): return '<div class="arts">'+''.join(acard(a,eager=i<top) for i,a in enumerate(L))+'</div>'
 def article(a):
     k,sl,t,d,alt,b=a; c=CH[k]; more=[x for x in A if x[0]==k and x[1]!=sl][:3]
     nfa='<p class="nfa"><b>Not financial advice.</b> This is general information for education only.</p>' if k=='money' else ''
     return f'''<main><article class="band doc"><div class="wrap"><a class="k" style="background:{c["bg"]}" href="/{k}/">{c["n"]}</a><h1>{t}</h1><p class="dek">{d}</p><p class="note">Published {long(day(sl))}</p>{nfa}
-<figure><img src="/img/{sl}.webp" width="960" height="640" alt="{alt}"><figcaption class="note">Photo: Pexels</figcaption></figure>
+<figure><img src="{ver(sl)}" fetchpriority="high" width="960" height="640" alt="{alt}"><figcaption class="note">Photo: Pexels</figcaption></figure>
 {f'<p><a class="btn ghost" href="{VIDEO[sl]}">Watch the video on TikTok</a></p>' if sl in VIDEO else ''}{b}<div class="end" style="background:{c["bg"]}"><h2>{"Get " if open_(k) else ""}{c["n"]} Weekly</h2>{"<p>One free email a week. Unsubscribe in one click.</p>" if open_(k) else "<p>The newsletter opens soon. Follow along until then.</p>"}{"<a class=btn href=/"+k+"/#newsletter>Sign up free</a>" if open_(k) else ""}{links(k)}</div></div></article>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More from {c["n"]}</h2>{arts(more)}</div></section></main>'''
 PREVIEW=False
@@ -147,7 +148,7 @@ T={'':('Virudo: Get smarter with AI, money and work','Short videos every day and
 'about':('About Virudo','What Virudo Digital Media publishes and how we check it.'),
 'privacy':('Privacy Policy | Virudo','What information Virudo collects and how we use it.'),
 'terms':('Terms of Use | Virudo','The terms for using virudo.com and Virudo newsletters.')}
-def bodies(): return {'':home(),**{k:chan(k) for k in CH},'articles':'<main><section class="band"><div class="wrap"><h1 style="font-size:clamp(38px,5.4vw,60px)">Articles</h1><p class="intro" style="margin-bottom:0">The topics from our videos, with more detail and links to the sources.</p>'+arts(A)+'</div></section></main>',**{f'{a[0]}/{a[1]}':article(a) for a in A},'about':doc(ABOUT),'privacy':doc(PRIV),'terms':doc(TERMS)}
+def bodies(): return {'':home(),**{k:chan(k) for k in CH},'articles':'<main><section class="band"><div class="wrap"><h1 style="font-size:clamp(38px,5.4vw,60px)">Articles</h1><p class="intro" style="margin-bottom:0">The topics from our videos, with more detail and links to the sources.</p>'+arts(A,3)+'</div></section></main>',**{f'{a[0]}/{a[1]}':article(a) for a in A},'about':doc(ABOUT),'privacy':doc(PRIV),'terms':doc(TERMS)}
 PUB='2026-12-22'
 def ld(k):
     org={'@type':'Organization','@id':'https://virudo.com/#org','name':'Virudo Digital Media','url':'https://virudo.com/','logo':{'@type':'ImageObject','url':'https://virudo.com/logo.png','width':512,'height':512}}
@@ -156,14 +157,14 @@ def ld(k):
         a=next((a for a in A if f'{a[0]}/{a[1]}'==k),None)
         if not a: return ''
         u=f'https://virudo.com/{k}/'
-        g=[{'@type':'Article','headline':a[2],'description':a[3],'image':[f'https://virudo.com/img/{a[1]}.webp'],'datePublished':day(a[1]),'dateModified':day(a[1]),'inLanguage':'en-US','articleSection':CH[a[0]]['n'],'mainEntityOfPage':u,'author':{'@type':'Organization','name':'Virudo Digital Media','url':'https://virudo.com/about/'},'publisher':org},
+        g=[{'@type':'Article','headline':a[2],'description':a[3],'image':['https://virudo.com'+ver(a[1])],'datePublished':day(a[1]),'dateModified':day(a[1]),'inLanguage':'en-US','articleSection':CH[a[0]]['n'],'mainEntityOfPage':u,'author':{'@type':'Organization','name':'Virudo Digital Media','url':'https://virudo.com/about/'},'publisher':org},
            {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Virudo','item':'https://virudo.com/'},{'@type':'ListItem','position':2,'name':CH[a[0]]['n'],'item':f'https://virudo.com/{a[0]}/'},{'@type':'ListItem','position':3,'name':a[2],'item':u}]}]
     return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('<','\\u003c')+'</script>'
 def page(k,b,t,d,extra=''):
     url=f'https://virudo.com/{k+"/" if k else ""}'
     return f'''<!DOCTYPE html>
 <html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{t}</title><meta name="description" content="{d}">{extra or f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Virudo"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://virudo.com/{("img/"+k.split("/")[1]+".webp") if "/" in k else "og.png"}"><meta name="twitter:card" content="summary_large_image">'}
+<title>{t}</title><meta name="description" content="{d}">{extra or f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Virudo"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://virudo.com{ver(k.split("/")[1]) if "/" in k else "/og.png"}"><meta name="twitter:card" content="summary_large_image">'}
 <meta name="theme-color" content="#090C18"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">{ld(k)}</head>
 <body>
 {nav(k)}
