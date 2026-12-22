@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://virudo.com/sitemap.xml
