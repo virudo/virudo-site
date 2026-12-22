@@ -1,0 +1,6 @@
+{
+  // Static site: every file in this folder is served as is.
+  "name": "virudo-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "not_found_handling": "404-page" }
+}
