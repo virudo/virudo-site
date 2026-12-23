@@ -101,32 +101,39 @@ TERMS='''<h1>Terms of Use</h1><p>Last updated December 22, 2026</p>
 <h2>Liability</h2><p>The site and newsletters are provided “as is,” without warranties. To the extent the law allows, Virudo isn’t liable for losses that come from using our content.</p>
 <h2>Changes and contact</h2><p>We may update these terms and will change the date above when we do. Questions? Email <a href="mailto:hello@virudo.com">hello@virudo.com</a>.</p>'''
 doc=lambda h:f'<main><div class="doc last">{h}</div></main>'
-T={'':('Virudo: Get smarter with AI, money and work','Short videos and free weekly newsletters about AI tools, money and work, in plain English.'),
-'ai':('Virudo AI: AI tools, shown working','Short videos and a free weekly newsletter about AI tools, how to use them and what they cost.'),
-'money':('Virudo Money: money rules, explained plainly','Money rules, numbers and news explained plainly, with sources. Not financial advice.'),
-'work':('Virudo Work: job search, skills and remote work','Short step-by-steps and a free weekly newsletter about job search, skills and remote work.'),
-'articles':('Articles | Virudo','Plain-English articles on AI, money and work, with sources.'),
+T={'':('Virudo: Get smarter with AI, money and work','Virudo makes short videos and plain-English articles about AI tools, money rules and job search, with the sources linked. Pick a topic and start reading.'),
+'ai':('Virudo AI: AI tools, shown working','AI tools explained in plain English: what each one does, how to start, what’s free and what it costs. Short videos and articles from Virudo AI.'),
+'money':('Virudo Money: money rules, explained plainly','Money rules, limits and dates explained in plain English, with the sources linked. Short videos and articles. Not financial advice.'),
+'work':('Virudo Work: job search, skills and remote work','Job search, resumes, free certifications and remote work, in short steps you can use the same day. Videos and articles from Virudo Work.'),
+'articles':('Articles | Virudo','Short, plain-English articles on AI tools, money rules and job search, with the sources linked.'),
 **{f'{a[0]}/{a[1]}':(a[2].replace('&','&amp;')+' | Virudo',a[3]) for a in A},
-'about':('About Virudo','What Virudo Digital Media publishes and how we check it.'),
+'about':('About Virudo','Who runs Virudo Digital Media, what we publish about AI, money and work, and how we check facts before we post.'),
 'privacy':('Privacy Policy | Virudo','What information Virudo collects and how we use it.'),
 'terms':('Terms of Use | Virudo','The terms for using virudo.com and Virudo newsletters.')}
 def bodies(): return {'':home(),**{k:chan(k) for k in CH},'articles':'<main><section class="sec last wrap"><h1>Articles</h1><p class="intro">Short reads on AI, money and work, with the sources linked.</p>'+arts(A,'',3)+'</section></main>',**{f'{a[0]}/{a[1]}':article(a) for a in A},'about':doc(ABOUT),'privacy':doc(PRIV),'terms':doc(TERMS)}
 PUB='2026-12-22'
 def ld(k):
-    org={'@type':'Organization','@id':'https://virudo.com/#org','name':'Virudo Digital Media','url':'https://virudo.com/','logo':{'@type':'ImageObject','url':'https://virudo.com/logo.png','width':512,'height':512}}
-    if k=='': g=[{**org,'email':'hello@virudo.com','sameAs':[u for u in LINKS.values() if u]},{'@type':'WebSite','@id':'https://virudo.com/#site','name':'Virudo','url':'https://virudo.com/','inLanguage':'en-US','publisher':{'@id':'https://virudo.com/#org'}}]
+    B='https://virudo.com/'
+    org={'@type':'Organization','@id':B+'#org','name':'Virudo Digital Media','alternateName':'Virudo','url':B,'logo':{'@type':'ImageObject','url':B+'logo.png','width':512,'height':512},'founder':{'@type':'Person','name':'Abdelilah Ajhir'}}
+    crumb=lambda L:{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate([('Virudo',B)]+L)]}
+    lst=lambda L:{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':f'{B}{a[0]}/{a[1]}/','name':a[2]} for i,a in enumerate(L)]}
+    u=f'{B}{k}/'
+    if k=='': g=[{**org,'email':'hello@virudo.com','description':T[''][1],'sameAs':[x for x in LINKS.values() if x]},{'@type':'WebSite','@id':B+'#site','name':'Virudo','url':B,'inLanguage':'en-US','publisher':{'@id':B+'#org'}}]
+    elif k in CH or k=='articles':
+        n=CH[k]['n'] if k in CH else 'Articles'
+        g=[{'@type':'CollectionPage','@id':u,'url':u,'name':n,'description':T[k][1],'inLanguage':'en-US','isPartOf':{'@id':B+'#site'},'publisher':org,'mainEntity':lst([a for a in A if k in (a[0],'articles')])},crumb([(n,u)])]
+    elif k=='about': g=[{'@type':'AboutPage','@id':u,'url':u,'name':'About Virudo','inLanguage':'en-US','mainEntity':org},crumb([('About',u)])]
     else:
         a=next((a for a in A if f'{a[0]}/{a[1]}'==k),None)
         if not a: return ''
-        u=f'https://virudo.com/{k}/'
-        g=[{'@type':'Article','headline':a[2],'description':a[3],'image':['https://virudo.com'+ver(a[1])],'datePublished':day(a[1]),'dateModified':day(a[1]),'inLanguage':'en-US','articleSection':CH[a[0]]['n'],'mainEntityOfPage':u,'author':{'@type':'Organization','name':'Virudo Digital Media','url':'https://virudo.com/about/'},'publisher':org},
-           {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Virudo','item':'https://virudo.com/'},{'@type':'ListItem','position':2,'name':CH[a[0]]['n'],'item':f'https://virudo.com/{a[0]}/'},{'@type':'ListItem','position':3,'name':a[2],'item':u}]}]
+        g=[{'@type':'Article','headline':a[2],'description':a[3],'image':['https://virudo.com'+ver(a[1])],'datePublished':day(a[1]),'dateModified':day(a[1]),'inLanguage':'en-US','articleSection':CH[a[0]]['n'],'mainEntityOfPage':u,'author':{'@type':'Organization','name':'Virudo Digital Media','url':B+'about/'},'publisher':org},
+           crumb([(CH[a[0]]['n'],f'{B}{a[0]}/'),(a[2],u)])]
     return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('<','\\u003c')+'</script>'
 def page(k,b,t,d,extra=''):
     url=f'https://virudo.com/{k+"/" if k else ""}'
     return f'''<!DOCTYPE html>
 <html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{t}</title><meta name="description" content="{d}">{extra or f'<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Virudo"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://virudo.com{ver(k.split("/")[1]) if "/" in k else "/og.png"}"><meta name="twitter:card" content="summary_large_image">'}
+<title>{t}</title><meta name="description" content="{d}">{extra or f'<link rel="canonical" href="{url}"><meta property="og:type" content="{"article" if "/" in k else "website"}"><meta property="og:site_name" content="Virudo"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://virudo.com{ver(k.split("/")[1]) if "/" in k else "/og.png"}"><meta property="og:locale" content="en_US"><meta name="robots" content="max-image-preview:large"><meta name="twitter:card" content="summary_large_image">'}
 <meta name="theme-color" content="#070A17"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v={cssv}">{ld(k)}</head>
 <body>
 {sky(k)}
@@ -146,7 +153,7 @@ for k,b in bodies().items():
 (O/'welcome').mkdir(exist_ok=True)
 (O/'welcome'/'index.html').write_text(page('welcome',doc('<h1>You’re in</h1><p>Your address is confirmed. Your first issue will arrive with the next weekly send.</p><p>To keep it out of spam, add the address our confirmation email came from to your contacts.</p><p><a class="btn ghost" href="/articles/">Read our articles</a></p>'),'You’re in | Virudo','Your Virudo newsletter sign-up is confirmed.','<meta name="robots" content="noindex">'))
 (O/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://virudo.com/sitemap.xml\n')
-(O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{day(k.split('/')[1]) if '/' in k else (max(map(day,[a[1] for a in A])) if k in ('','articles','ai','money','work') else PUB)}</lastmod></url>' for k in T)+'</urlset>\n')
+(O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{day(k.split('/')[1]) if '/' in k else (max(['2026-12-23']+[day(a[1]) for a in A]) if k in ('','articles','ai','money','work','about') else PUB)}</lastmod></url>' for k in T)+'</urlset>\n')
 (O/'7c1e4f0b9a2d4863b5f7e0c8d1a96324.txt').write_text('7c1e4f0b9a2d4863b5f7e0c8d1a96324')
 (O/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n')
 # one-file preview with every page
