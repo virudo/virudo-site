@@ -70,7 +70,8 @@ def article(a):
 PREVIEW=False
 # One Kit account and one form per channel. Paste each form's action URL from its HTML embed code:
 # https://app.kit.com/forms/<ID>/subscriptions. A channel stays "Opens soon" until its URL is set.
-KIT={'ai':'https://app.kit.com/forms/10372291/subscriptions','money':'','work':''}
+# Waiting for Kit to approve the accounts. Then set: ai .../forms/10372291/subscriptions, money .../forms/10372339/subscriptions
+KIT={'ai':'','money':'','work':''}
 open_=lambda k:PREVIEW or bool(KIT[k])
 TOPIC={'ai':'AI tools, what’s free, and the catch.','money':'Rules, dates and numbers that changed. Not financial advice.','work':'Pay, hiring and job news you can use.'}
 def signup(k):
