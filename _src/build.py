@@ -24,11 +24,14 @@ nav ul a[aria-current]{color:var(--ink);text-decoration:underline;text-decoratio
 .mark svg{width:32px;height:32px}
 .tag{font-size:12px}.chip{text-decoration:none}
 .card .go{margin-top:auto;background:var(--navy);color:#fff}
-select{width:100%;min-height:48px;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:#141936;color:var(--ink);padding:0 14px}select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.weekly form h2{font-size:24px}.weekly form p{margin:0;color:var(--soft)}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.picks a{display:flex;flex-direction:column;gap:8px;background:var(--navy);border-radius:20px;padding:24px;text-decoration:none}
+.picks b{font:700 22px/1.15 "Space Grotesk",sans-serif}.picks span{color:var(--soft)}
+.picks em{font-style:normal;font-weight:600;color:var(--gold);margin-top:auto;padding-top:8px}
+.weekly .small{color:#fff;margin:20px 0 0}
 .top{color:#fff}.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
 .top h1,.doc h1{font-size:clamp(38px,5.4vw,60px)}.top p{font-size:18px;max-width:34em}
-.weekly .soon h2{font-size:24px}.weekly .soon p{margin:10px 0 0;color:var(--soft)}.soon{background:var(--navy);border-radius:20px;padding:26px}.top .soon h2{font-size:24px}.top .soon p{margin:10px 0 0;font-size:16px;color:var(--soft)}.top form h2{font-size:24px}.top form p{margin:0;font-size:16px;color:var(--soft)}
+.soon{background:var(--navy);border-radius:20px;padding:26px}.top .soon h2{font-size:24px}.top .soon p{margin:10px 0 0;font-size:16px;color:var(--soft)}.top form h2{font-size:24px}.top form p{margin:0;font-size:16px;color:var(--soft)}
 .top .links{margin-top:22px}.top .links a{background:rgba(0,0,0,.25)}
 .series2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
 .series2 div{background:var(--navy2);border-radius:20px;padding:26px}.series2 h3{font-size:22px;margin-bottom:8px}.series2 p{margin:0;color:var(--soft)}
@@ -36,7 +39,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;border-radius:12px
 .doc .wrap{max-width:760px}.doc h2{font-size:24px;margin:36px 0 10px}.doc p,.doc li{color:#D6DBF0;font-size:17px;max-width:68ch}.doc li{margin:6px 0}
 footer .fs{max-width:1240px;margin:0 auto 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px}footer .fs div{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}footer .fs b{flex-basis:100%;font-family:"Space Grotesk",sans-serif;font-size:18px}footer .fs a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;color:var(--soft)}@media(max-width:760px){footer .fs{grid-template-columns:minmax(0,1fr)}}
 footer .fl{display:flex;flex-wrap:wrap;gap:0 18px}footer .fl a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}
-@media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.top .wrap,.picks{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.series2{grid-template-columns:minmax(0,1fr)}.phone:nth-child(2){transform:translateY(-14px)}}
 @media(max-width:460px){nav ul .nl{display:none}nav ul{gap:16px}}
 '''
@@ -62,22 +65,19 @@ def article(a):
     nfa='<p class="nfa"><b>Not financial advice.</b> This is general information for education only.</p>' if k=='money' else ''
     return f'''<main><article class="band doc"><div class="wrap"><a class="k" style="background:{c["bg"]}" href="/{k}/">{c["n"]}</a><h1>{t}</h1><p class="dek">{d}</p><p class="note">Published {long(day(sl))}</p>{nfa}
 <figure><img src="{ver(sl)}" fetchpriority="high" width="960" height="640" alt="{alt}"><figcaption class="note">Photo: Pexels</figcaption></figure>
-{f'<p><a class="btn ghost" href="{VIDEO[sl]}">Watch the video on TikTok</a></p>' if sl in VIDEO else ''}{b}<div class="end" style="background:{c["bg"]}"><h2>{"Get " if open_() else ""}Virudo Weekly</h2>{"<p>One free email a week, with your topic first. Unsubscribe in one click.</p>" if open_() else "<p>Our free weekly email opens soon. Follow along until then.</p>"}{"<a class=btn href=/"+k+"/#newsletter>Sign up free</a>" if open_() else ""}{links(k)}</div></div></article>
+{f'<p><a class="btn ghost" href="{VIDEO[sl]}">Watch the video on TikTok</a></p>' if sl in VIDEO else ''}{b}<div class="end" style="background:{c["bg"]}"><h2>{"Get " if open_(k) else ""}{c["n"]} Weekly</h2>{"<p>One free email a week. Unsubscribe in one click.</p>" if open_(k) else "<p>The newsletter opens soon. Follow along until then.</p>"}{"<a class=btn href=/"+k+"/#newsletter>Sign up free</a>" if open_(k) else ""}{links(k)}</div></div></article>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More from {c["n"]}</h2>{arts(more)}</div></section></main>'''
 PREVIEW=False
-# One Kit form for the whole site. Both values come from the form's HTML embed code in Kit.
-KIT=''  # form action URL, https://app.kit.com/forms/<ID>/subscriptions
-TAGS={'ai':'','money':'','work':''}  # tag IDs: the value of each option in the topic dropdown
-assert not KIT or all(TAGS.values()),'Set all three tag IDs with the form URL'
-open_=lambda:PREVIEW or bool(KIT)
-def signup(k,ident):
-    opts=''.join(f'<option value="{TAGS[t]}"{" selected" if t==k else ""}>{n}</option>' for t,n in (('ai','AI'),('money','Money'),('work','Work')))
-    first='' if k else '<option value="" selected disabled>Choose one</option>'
-    to='data-preview' if PREVIEW else f'action="{KIT}" method="post"'
-    return f'''<form id="{ident}" {to}><h2>Get Virudo Weekly</h2>
-<p>One free email a week, with your topic first and quick notes on the other two.</p>
-<label for="em-{k or 'home'}">Your email</label><input id="em-{k or 'home'}" name="email_address" type="email" autocomplete="email" placeholder="you@example.com" required>
-<label for="tp-{k or 'home'}">Your main topic</label><select id="tp-{k or 'home'}" name="tags[]" required>{first}{opts}</select>
+# One Kit account and one form per channel. Paste each form's action URL from its HTML embed code:
+# https://app.kit.com/forms/<ID>/subscriptions. A channel stays "Opens soon" until its URL is set.
+KIT={'ai':'','money':'','work':''}
+open_=lambda k:PREVIEW or bool(KIT[k])
+TOPIC={'ai':'AI tools, what’s free, and the catch.','money':'Rules, dates and numbers that changed. Not financial advice.','work':'Pay, hiring and job news you can use.'}
+def signup(k):
+    to='data-preview' if PREVIEW else f'action="{KIT[k]}" method="post"'
+    return f'''<form id="newsletter" {to}><h2>{CH[k]["n"]} Weekly</h2>
+<p>One free email a week. {TOPIC[k]} Plus quick notes on our other two topics.</p>
+<label for="em-{k}">Your email</label><input id="em-{k}" name="email_address" type="email" autocomplete="email" placeholder="you@example.com" required>
 <button class="btn" type="submit">Subscribe free</button><p role="status" class="note">Unsubscribe in one click. See our <a href="/privacy/">privacy policy</a>.</p></form>'''
 def links(k):
     o=[]
@@ -86,7 +86,7 @@ def links(k):
         if u or PREVIEW: o.append(f'<a href="{u or "#todo"}">{p}{" "+CH[k]["ig"] if p=="Instagram" else ""}</a>')
     return f'<div class="links">{"".join(o)}</div>' if o else ''
 def nav(cur):
-    return f'<nav aria-label="Main"><div class="wrap">{BR}<ul>'+''.join(f'<li><a href="/{k}/"{" aria-current=page" if k==cur else ""}>{t}</a></li>' for k,t in(('ai','AI'),('money','Money'),('work','Work')))+'<li class="nl"><a href="/articles/">Articles</a></li><li class="nl"><a href="/#weekly">Newsletter</a></li></ul></div></nav>'
+    return f'<nav aria-label="Main"><div class="wrap">{BR}<ul>'+''.join(f'<li><a href="/{k}/"{" aria-current=page" if k==cur else ""}>{t}</a></li>' for k,t in(('ai','AI'),('money','Money'),('work','Work')))+'<li class="nl"><a href="/articles/">Articles</a></li><li class="nl"><a href="/#weekly">Newsletters</a></li></ul></div></nav>'
 FOOT=f'''<footer class="band" style="padding-block:28px"><div class="fs">{"".join(f'<div><b>{CH[k]["n"]}</b>'+''.join(f'<a href="{LINKS[k,p]}" aria-label="{CH[k]["n"]} on {p}">{p}</a>' for p in ('TikTok','Instagram','YouTube'))+'</div>' for k in CH)}</div><div class="wrap">{BR}
 <div class="fl"><a href="/ai/">AI</a><a href="/money/">Money</a><a href="/work/">Work</a><a href="/articles/">Articles</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
 <p><a href="mailto:hello@virudo.com">hello@virudo.com</a></p><p>Money content explains facts and rules. Not financial advice.</p><p>© 2026 Virudo Digital Media</p></div></footer>'''
@@ -95,8 +95,8 @@ def home():
     def r(a,b):
         nonlocal hero
         assert a in hero,a; hero=hero.replace(a,b)
-    r('videos every day on','videos on'); r('plus one weekly email that sums up what matters.','plus one free weekly email with your topic first.')
-    r('Get Virudo Weekly','Get the free newsletter'); r('href="#ai"','href="#channels"')
+    r('videos every day on','videos on'); r('plus one weekly email that sums up what matters.','plus a free weekly email for each topic.')
+    r('Get Virudo Weekly','Choose your newsletter'); r('href="#ai"','href="#channels"')
     r('that get you hired','to start this week')
     for k in CH: r(f'<span class="chip" style="background:var(--{k})">Virudo {k.upper() if k=="ai" else k.title()}</span>',f'<a class="chip" href="/{k}/" style="background:{CH[k]["bg"]}">{CH[k]["n"]}</a>')
     r('The phone frames show sample hooks in the Virudo style, not real posts.','Sample hooks, shown in the Virudo style.')
@@ -107,40 +107,41 @@ def home():
 <p class="intro">Most videos run 25 to 45 seconds, narrated, with the proof on screen: the source, the screenshot, the step.</p><div class="grid3">{cards}</div></div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>From the videos, in more detail</h2>{arts([next(a for a in A if a[0]==k) for k in CH])}<p style="margin:28px 0 0"><a class="btn ghost" href="/articles/">See all articles</a></p></div></section>
 <section class="band rules"><div class="wrap"><h2>How we make every video</h2><p class="intro">The same checks run before anything goes out.</p><div class="grid4">{''.join(f'<div class="rule"><h3>{h}</h3><p>{p}</p></div>' for h,p in rules)}</div></div></section>
-<section class="band weekly" id="weekly"><div class="wrap"><div><h2>Virudo Weekly</h2><p class="intro">One free email a week on AI, money and work. Pick your main topic and it comes first. Every number is checked at the source.</p></div>
-{signup('','signup') if open_() else '<div class="soon"><h2>Opens soon</h2><p>Until then, follow the channel you care about.</p></div>'}</div></section></main>'''
+<section class="band weekly" id="weekly"><div style="max-width:1240px;margin:auto"><h2>Pick your weekly email</h2><p class="intro">Three free newsletters. Take one or all three. Every number is checked at the source.</p>
+<div class="picks">{''.join(f'<a href="/{k}/#newsletter"><b>{c["n"]} Weekly</b><span>{TOPIC[k]}</span><em>{"Sign up free" if open_(k) else "Opens soon"}</em></a>' for k,c in CH.items())}</div>
+<p class="small">Each newsletter goes out once a week. Unsubscribe in one click.</p></div></section></main>'''
 def chan(k):
     c=CH[k]; nfa=' Not financial advice.' if k=='money' else ''
-    form=signup(k,'newsletter') if open_() else f'<div class="soon" id="newsletter"><h2>Virudo Weekly</h2><p>Our free weekly email opens soon. Until then, follow {c["n"]} for new videos.{nfa}</p></div>'
+    form=signup(k) if open_(k) else f'<div class="soon" id="newsletter"><h2>{c["n"]} Weekly</h2><p>The newsletter opens soon. Until then, follow {c["n"]} for new videos.{nfa}</p></div>'
     return f'''<main><section class="band top" style="background:{c["bg"]}"><div class="wrap"><div><h1>{c["n"]}</h1><p>{c["what"]}</p>{'<p><b>Not financial advice.</b></p>' if k=='money' else ''}{links(k)}</div>{form}</div></section>
 <section class="band"><div class="wrap"><h2>Read more</h2>{arts([a for a in A if a[0]==k])}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>What you’ll see</h2><div class="series2">{''.join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a,b in c['s'])}</div></div></section></main>'''
 ABOUT='''<h1>About Virudo</h1>
-<p>Virudo Digital Media makes short videos and a free weekly newsletter about three things that shape everyday life: AI, money and work. We write in plain English for people in the United States who want the useful part without the hype.</p>
+<p>Virudo Digital Media makes short videos and free weekly newsletters about three things that shape everyday life: AI, money and work. We write in plain English for people in the United States who want the useful part without the hype.</p>
 <h2>What we publish</h2><ul><li><a href="/ai/">Virudo AI</a> covers AI tools, how to use them and what they cost.</li><li><a href="/money/">Virudo Money</a> explains money rules, numbers and news. Not financial advice.</li><li><a href="/work/">Virudo Work</a> covers job search, skills and remote work.</li></ul>
 <h2>How we work</h2><p>We check tools, prices, jobs and news before we post, and we show where our numbers come from. We don’t invent people, results or testimonials, and we don’t promise income.</p>
 <h2>Found a mistake?</h2><p>Email <a href="mailto:hello@virudo.com">hello@virudo.com</a> with a link to the video or page.</p>'''
 PRIV='''<h1>Privacy Policy</h1><p>Last updated December 23, 2026</p>
-<p>This policy explains what information Virudo Digital Media (“Virudo,” “we”) collects when you use virudo.com or subscribe to our newsletter.</p>
-<h2>What we collect</h2><ul><li><b>Your email address and the topic you pick</b>, when you sign up for our newsletter.</li><li><b>Newsletter activity</b>, such as whether an email was opened or a link was clicked.</li><li><b>Messages</b> you send to our email address.</li><li><b>Basic technical data</b>, such as your IP address and browser type, which our hosting provider processes to deliver and protect the site.</li></ul>
+<p>This policy explains what information Virudo Digital Media (“Virudo,” “we”) collects when you use virudo.com or subscribe to our newsletters.</p>
+<h2>What we collect</h2><ul><li><b>Your email address</b>, when you sign up for a newsletter.</li><li><b>Newsletter activity</b>, such as whether an email was opened or a link was clicked.</li><li><b>Messages</b> you send to our email address.</li><li><b>Basic technical data</b>, such as your IP address and browser type, which our hosting provider processes to deliver and protect the site.</li></ul>
 <p>We don’t run ads on this site, and we don’t add our own analytics or advertising cookies.</p>
-<h2>How we use it</h2><p>We use your email address and topic to send you Virudo Weekly, and activity data to improve it. We use messages to reply to you. We don’t sell your personal information.</p>
-<h2>Services we use</h2><ul><li><b>Kit</b> stores our subscriber list and sends our newsletter. See <a href="https://kit.com/privacy">Kit’s privacy policy</a>.</li><li><b>Cloudflare</b> hosts this site. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li></ul>
+<h2>How we use it</h2><p>We use your email address to send the newsletters you chose, and activity data to improve them. We use messages to reply to you. We don’t sell your personal information.</p>
+<h2>Services we use</h2><ul><li><b>Kit</b> stores our subscriber lists and sends our newsletters. See <a href="https://kit.com/privacy">Kit’s privacy policy</a>.</li><li><b>Cloudflare</b> hosts this site. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</li></ul>
 <p>These companies may process your information in the United States and other countries. We may also disclose information if the law requires it.</p>
 <h2>Your choices</h2><p>Every email has an unsubscribe link. You can also email <a href="mailto:hello@virudo.com">hello@virudo.com</a> to ask for a copy of your information, correct it or delete it. We keep your email address while you’re subscribed, and may keep a record that you unsubscribed so we don’t email you again.</p>
 <h2>Children</h2><p>This site isn’t meant for children under 13, and we don’t knowingly collect their information.</p>
 <h2>Links and changes</h2><p>We link to other sites, which have their own policies. If we change this policy, we’ll update the date at the top of this page.</p>'''
 TERMS='''<h1>Terms of Use</h1><p>Last updated December 22, 2026</p>
-<p>By using virudo.com or our newsletter, you agree to these terms. If you don’t agree, please don’t use them.</p>
+<p>By using virudo.com or our newsletters, you agree to these terms. If you don’t agree, please don’t use them.</p>
 <h2>For education only</h2><p>Our content is general information. It isn’t financial, investment, tax, legal or career advice, and it doesn’t take your situation into account. Virudo Money content is not financial advice. Talk with a qualified professional before you make important decisions.</p>
 <h2>No promised results</h2><p>We don’t promise income, savings, a job or any other result.</p>
 <h2>Accuracy</h2><p>We check facts before publishing, but prices, rules, tools and job listings change. Confirm details with the original source before you rely on them.</p>
 <h2>Our content</h2><p>The Virudo name, logo, videos, text and design belong to Virudo Digital Media unless we say otherwise. You’re welcome to share links to our work. Please don’t repost or sell it without permission.</p>
 <h2>Other sites and products</h2><p>We mention and link to sites, products and companies we don’t control. Their names and trademarks belong to their owners. A mention doesn’t mean they sponsor or endorse Virudo.</p>
-<h2>Liability</h2><p>The site and newsletter are provided “as is,” without warranties. To the extent the law allows, Virudo isn’t liable for losses that come from using our content.</p>
+<h2>Liability</h2><p>The site and newsletters are provided “as is,” without warranties. To the extent the law allows, Virudo isn’t liable for losses that come from using our content.</p>
 <h2>Changes and contact</h2><p>We may update these terms and will change the date above when we do. Questions? Email <a href="mailto:hello@virudo.com">hello@virudo.com</a>.</p>'''
 doc=lambda h:f'<main class="band doc"><div class="wrap">{h}</div></main>'
-T={'':('Virudo: Get smarter with AI, money and work','Short videos and one free weekly email about AI tools, money and work, in plain English.'),
+T={'':('Virudo: Get smarter with AI, money and work','Short videos and free weekly newsletters about AI tools, money and work, in plain English.'),
 'ai':('Virudo AI: AI tools, shown working','Short videos and a free weekly newsletter about AI tools, how to use them and what they cost.'),
 'money':('Virudo Money: money rules, explained plainly','Money rules, numbers and news explained plainly, with sources. Not financial advice.'),
 'work':('Virudo Work: job search, skills and remote work','Short step-by-steps and a free weekly newsletter about job search, skills and remote work.'),
@@ -148,7 +149,7 @@ T={'':('Virudo: Get smarter with AI, money and work','Short videos and one free 
 **{f'{a[0]}/{a[1]}':(a[2].replace('&','&amp;')+' | Virudo',a[3]) for a in A},
 'about':('About Virudo','What Virudo Digital Media publishes and how we check it.'),
 'privacy':('Privacy Policy | Virudo','What information Virudo collects and how we use it.'),
-'terms':('Terms of Use | Virudo','The terms for using virudo.com and the Virudo newsletter.')}
+'terms':('Terms of Use | Virudo','The terms for using virudo.com and Virudo newsletters.')}
 def bodies(): return {'':home(),**{k:chan(k) for k in CH},'articles':'<main><section class="band"><div class="wrap"><h1 style="font-size:clamp(38px,5.4vw,60px)">Articles</h1><p class="intro" style="margin-bottom:0">The topics from our videos, with more detail and links to the sources.</p>'+arts(A,3)+'</div></section></main>',**{f'{a[0]}/{a[1]}':article(a) for a in A},'about':doc(ABOUT),'privacy':doc(PRIV),'terms':doc(TERMS)}
 PUB='2026-12-22'
 def ld(k):
@@ -179,7 +180,7 @@ for k,b in bodies().items():
     p=O/k/'index.html'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(page(k,b,*T[k]))
 (O/'404.html').write_text(page('404',doc('<h1>Page not found</h1><p>That link doesn’t go anywhere. <a href="/">Go to the Virudo homepage</a>.</p>'),'Page not found | Virudo','Page not found','<meta name="robots" content="noindex">'))
 (O/'thanks').mkdir(exist_ok=True)
-(O/'thanks'/'index.html').write_text(page('thanks',doc('<h1>Check your inbox</h1><p>We just sent you an email. Open it and confirm your address to get Virudo Weekly. If you don’t see it in a few minutes, look in your spam or promotions folder.</p><p><a class="btn ghost" href="/articles/">Read our articles</a></p>'),'Check your inbox | Virudo','Confirm your email to get Virudo Weekly.','<meta name="robots" content="noindex">'))
+(O/'thanks'/'index.html').write_text(page('thanks',doc('<h1>Check your inbox</h1><p>We just sent you an email. Open it and confirm your address to start getting the newsletter. If you don’t see it in a few minutes, look in your spam or promotions folder.</p><p><a class="btn ghost" href="/articles/">Read our articles</a></p>'),'Check your inbox | Virudo','Confirm your email to get the newsletter.','<meta name="robots" content="noindex">'))
 (O/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://virudo.com/sitemap.xml\n')
 (O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{day(k.split('/')[1]) if '/' in k else (max(map(day,[a[1] for a in A])) if k in ('','articles','ai','money','work') else PUB)}</lastmod></url>' for k in T)+'</urlset>\n')
 (O/'7c1e4f0b9a2d4863b5f7e0c8d1a96324.txt').write_text('7c1e4f0b9a2d4863b5f7e0c8d1a96324')
