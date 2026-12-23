@@ -70,7 +70,7 @@ def article(a):
 PREVIEW=False
 # One Kit account and one form per channel. Paste each form's action URL from its HTML embed code:
 # https://app.kit.com/forms/<ID>/subscriptions. A channel stays "Opens soon" until its URL is set.
-KIT={'ai':'','money':'','work':''}
+KIT={'ai':'https://app.kit.com/forms/10372291/subscriptions','money':'','work':''}
 open_=lambda k:PREVIEW or bool(KIT[k])
 TOPIC={'ai':'AI tools, what’s free, and the catch.','money':'Rules, dates and numbers that changed. Not financial advice.','work':'Pay, hiring and job news you can use.'}
 def signup(k):
@@ -181,6 +181,9 @@ for k,b in bodies().items():
 (O/'404.html').write_text(page('404',doc('<h1>Page not found</h1><p>That link doesn’t go anywhere. <a href="/">Go to the Virudo homepage</a>.</p>'),'Page not found | Virudo','Page not found','<meta name="robots" content="noindex">'))
 (O/'thanks').mkdir(exist_ok=True)
 (O/'thanks'/'index.html').write_text(page('thanks',doc('<h1>Check your inbox</h1><p>We just sent you an email. Open it and confirm your address to start getting the newsletter. If you don’t see it in a few minutes, look in your spam or promotions folder.</p><p><a class="btn ghost" href="/articles/">Read our articles</a></p>'),'Check your inbox | Virudo','Confirm your email to get the newsletter.','<meta name="robots" content="noindex">'))
+# welcome page (Kit sends people here after they confirm)
+(O/'welcome').mkdir(exist_ok=True)
+(O/'welcome'/'index.html').write_text(page('welcome',doc('<h1>You’re in</h1><p>Your address is confirmed. Your first issue will arrive with the next weekly send.</p><p>To keep it out of spam, add the address our confirmation email came from to your contacts.</p><p><a class="btn ghost" href="/articles/">Read our articles</a></p>'),'You’re in | Virudo','Your Virudo newsletter sign-up is confirmed.','<meta name="robots" content="noindex">'))
 (O/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://virudo.com/sitemap.xml\n')
 (O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{day(k.split('/')[1]) if '/' in k else (max(map(day,[a[1] for a in A])) if k in ('','articles','ai','money','work') else PUB)}</lastmod></url>' for k in T)+'</urlset>\n')
 (O/'7c1e4f0b9a2d4863b5f7e0c8d1a96324.txt').write_text('7c1e4f0b9a2d4863b5f7e0c8d1a96324')
