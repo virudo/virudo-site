@@ -78,7 +78,7 @@ def article(a):
 <section class="sec wrap"><div class="h"><h2>More from {c["n"]}</h2><a href="/articles/">All articles</a></div>{arts(more)}</section>{mail(k)}</main>'''
 PREVIEW=False
 # Partner links (the owner's affiliate links) and the book's checkout link. Empty = the block stays out of the live site.
-AFF={'kit':'','systeme':''}
+AFF={'kit':'https://partners.kit.com/ox2fv2odeedj-uw04r','systeme':'https://systeme.io/?sa=sa02894665022ce4016759a45d09aa5be465597d20'}
 BUY=''
 SHOW=bool(os.environ.get('SHOW_MAIL'))  # preview only: shows everything that is waiting for a link
 aff_on=lambda:SHOW or all(AFF.values())
