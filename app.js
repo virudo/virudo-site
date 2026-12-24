@@ -25,3 +25,19 @@ if(f){const usd=n=>'$'+Math.round(n).toLocaleString('en-US'),tm=m=>{const y=Math
   h.textContent=!fx?'That payment never pays it off.':mn&&fx.i<mn.i?`Paying ${usd(P)} a month saves ${usd(mn.i-fx.i)} in interest.`:'The minimum starts higher than that payment.'};
  f.addEventListener('input',go);f.addEventListener('submit',e=>e.preventDefault());go()}
 }
+// scroll film: 120 pre-rendered frames, drawn as you scroll
+{
+const film=document.querySelector('.film');
+if(film){const cv=film.querySelector('canvas'),g=cv.getContext('2d'),B=[...film.querySelectorAll('.beat')].map(e=>({e,a:+e.dataset.a,b:+e.dataset.b})),cue=film.querySelector('.cue'),N=120,im=[];let kind='',cur=0,last=-1,raf=0;
+ const base=film.dataset.src,still=matchMedia('(prefers-reduced-motion:reduce)').matches;if(still)film.classList.add('still');
+ const near=i=>{for(let d=0;d<N;d++){if(im[i-d]?.ok)return im[i-d];if(im[i+d]?.ok)return im[i+d]}};
+ const draw=i=>{const m=near(i);if(!m)return;const W=cv.width,H=cv.height,s=Math.max(W/m.naturalWidth,H/m.naturalHeight),w=m.naturalWidth*s,h=m.naturalHeight*s;g.drawImage(m,(W-w)*(kind=='l'?.62:.5),(H-h)*(kind=='l'?.7:1),w,h)};
+ const load=()=>{const k=innerWidth>innerHeight?'l':'p';if(k==kind)return;kind=k;im.length=0;last=-1;const q=[];for(const st of[8,4,2,1])for(let i=0;i<N;i+=st)if(!q.includes(i))q.push(i);if(still)q.splice(0,q.length,N-1);let live=0;const next=()=>{while(live<6&&q.length&&kind==k){const i=q.shift(),m=new Image();live++;m.onload=()=>{live--;m.ok=true;im[i]=m;last=-1;tick();next()};m.onerror=()=>{live--;next()};m.src=`${base}${k}/${String(i+1).padStart(3,'0')}.webp`}};next()};
+ const size=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;cv.width=Math.min(r.width*d,1800);cv.height=cv.width*r.height/r.width;load();last=-1;tick()};
+ const target=()=>{const r=film.getBoundingClientRect(),n=r.height-innerHeight;return Math.min(1,Math.max(0,(64-r.top)/(n+64)))};
+ const step=()=>{raf=0;const t=still?1:target();cur+=(t-cur)*.16;if(Math.abs(t-cur)<.0006)cur=t;const i=Math.round(cur*(N-1));if(i!=last){last=i;draw(i)}
+  if(!still)for(const{e,a,b}of B){const o=Math.min(1,a<=0?1:(cur-a)/.025,b>=1?1:(b-cur)/.025),v=Math.max(0,o);e.style.opacity=v;e.classList.toggle('on',v>.02)}
+  if(cue)cue.style.opacity=cur<.05?1:0;if(cur!=t)tick()};
+ const tick=()=>{if(!raf)raf=requestAnimationFrame(step)};
+ addEventListener('scroll',tick,{passive:true});addEventListener('resize',size);new ResizeObserver(size).observe(cv);size()}
+}

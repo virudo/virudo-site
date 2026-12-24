@@ -7,6 +7,7 @@ Plain HTML at the repo root is what Cloudflare serves. It is generated; do not h
 - `../app.js`: rule search, video play, copy buttons, debt race. Hand-written, not generated.
 - `../video/`: `<slug>.mp4` (720x1280, under 5 MB) and its `.webp` poster.
 - `../img/scene/`: paper-world art. Fox ears: gold on the home page, purple for AI, green for Money, blue for Work. No purple in Money or Work.
+- `../film/l` and `../film/p`: the home page scroll film, 120 frames each (wide and tall), rendered from the paper world. `app.js` draws them on a canvas as the visitor scrolls. With reduced motion, only the last frame shows.
 - `build.py`: templates, links, the Kit form URLs (`KIT`, one Kit account per channel; the sign-up band is hidden until its URL is set). Run `python3 _src/build.py` from the repo root.
 - Images: `img/<slug>.webp`, 960x640, from Pexels.
 - A push to `main` publishes to virudo.com and tells Bing (IndexNow).
