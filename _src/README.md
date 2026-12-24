@@ -3,9 +3,12 @@
 Plain HTML at the repo root is what Cloudflare serves. It is generated; do not hand-edit it.
 
 - `articles.py`: articles as `(channel, slug, title, description, image alt, body HTML)`, plus `DATES` and `VIDEO`.
-- `build.py`: templates, links, the Kit form URLs (`KIT`, one Kit account per channel; a channel stays "Opens soon" until its URL is set). Run `python3 _src/build.py` from the repo root.
+- `rules.py`: the rule book (`R`), site videos (`VIDS`), AI prompts and work answers. Check each rule against its source, then update `CHECKED` in `build.py`.
+- `../app.js`: rule search, video play, copy buttons, debt race. Hand-written, not generated.
+- `../video/`: `<slug>.mp4` (720x1280, under 5 MB) and its `.webp` poster.
+- `../img/scene/`: paper-world art. Fox ears: gold on the home page, purple for AI, green for Money, blue for Work. No purple in Money or Work.
+- `build.py`: templates, links, the Kit form URLs (`KIT`, one Kit account per channel; the sign-up band is hidden until its URL is set). Run `python3 _src/build.py` from the repo root.
 - Images: `img/<slug>.webp`, 960x640, from Pexels.
-- `_preview/`: one-page preview of the whole site (not committed). Needs copies of `fonts/` and `img/` next to it.
 - A push to `main` publishes to virudo.com and tells Bing (IndexNow).
 
 ## Getting a Pexels photo

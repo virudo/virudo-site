@@ -73,6 +73,5 @@ A=[
 
 # Publish date per slug (YYYY-MM-DD). Missing = 2026-12-22, the launch batch.
 DATES={}
-# Public video URL per slug, only for videos that are already live.
-T_='https://www.tiktok.com/@virudo.'
-VIDEO={'free-google-ai-tools':T_+'ai/video/7721578918775491854','401k-limit-2027':T_+'money0/video/7721540720078736654','gift-card-rules':T_+'money0/video/7721911915219291406','free-credit-reports':T_+'money0/video/7721950170476268814','fake-job-offers':T_+'work/video/7721912012049108237','free-certifications':T_+'work/video/7721579032608787725','resume-words':T_+'work/video/7721439889366977806'}
+# Public video URL per slug. Empty since Dec 24, 2026: the old videos live on TikTok accounts we no longer use.
+VIDEO={}
