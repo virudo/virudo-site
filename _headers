@@ -8,6 +8,3 @@
 
 /video/*
   Cache-Control: public, max-age=604800
-
-/film/*
-  Cache-Control: public, max-age=604800

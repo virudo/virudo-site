@@ -1,4 +1,4 @@
-import re,pathlib,json,datetime,hashlib
+import re,pathlib,json,datetime,hashlib,os
 from articles import A,DATES,VIDEO
 from rules import R,VIDS,PROMPTS,SAY
 HERE=pathlib.Path(__file__).parent
@@ -82,12 +82,21 @@ PREVIEW=False
 # https://app.kit.com/forms/<ID>/subscriptions. A channel stays "Opens soon" until its URL is set.
 # Waiting for Kit to approve the accounts. Then set: ai .../forms/10372291/subscriptions, money .../forms/10372339/subscriptions
 KIT={'ai':'','money':'','work':''}
-open_=lambda k:PREVIEW or bool(KIT[k])
+SHOW=bool(os.environ.get('SHOW_MAIL'))  # preview only: shows the sign-up band before Kit is on
+open_=lambda k:PREVIEW or SHOW or bool(KIT[k])
 def mail(k):
     '''Sign-up band. Shown only once the channel's Kit form URL is set: no "coming soon" on the site.'''
     if not open_(k): return ''
-    to='data-preview' if PREVIEW else f'action="{KIT[k]}" method="post"'
+    to='data-preview' if PREVIEW or not KIT[k] else f'action="{KIT[k]}" method="post"'
     return f'<section class="mail {k}" id="newsletter"><div class="wrap"><b>One {CH[k]["n"][7:]} rule a week, by email</b><form {to}><input name="email_address" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email" required><button class="btn" type="submit">Subscribe free</button><small role="status">Unsubscribe in one click. <a href="/privacy/">Privacy policy</a></small></form></div></section>'
+def mail_home():
+    '''Home sign-up: the reader picks one list. Only lists whose Kit form is on are offered.'''
+    L=[k for k in CH if open_(k)]
+    if not L: return ''
+    say={'ai':'AI','money':'Money','work':'Work'}
+    to=f'action="{KIT[L[0]]}" method="post"' if KIT[L[0]] else 'data-preview'
+    pick='' if len(L)<2 else '<fieldset><legend>Which one do you want?</legend>'+''.join(f'<label class="{k}"><input type="radio" name="list" data-to="{KIT[k]}" value="{k}"{" checked" if i==0 else ""}><span>{say[k]}</span></label>' for i,k in enumerate(L))+'</fieldset>'
+    return f'<section class="mail home" id="newsletter"><div class="wrap"><div><h2>One rule a week</h2><p>The rule, what to say, and the source. A two-minute read.</p></div><form {to}>{pick}<input name="email_address" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email" required><button class="btn" type="submit">Subscribe free</button><small role="status">Unsubscribe in one click. <a href="/privacy/">Privacy policy</a></small></form></div></section>'
 def links(k):
     o=[]
     for p in('TikTok','Instagram','YouTube'):
@@ -103,22 +112,13 @@ PICK=['debt-collector-boss','voice-clone-call','talk-about-pay','airline-cancele
 def home():
     by={r[1]:r for r in R}
     data=json.dumps([dict(c=r[0],u=f'/rules/{r[1]}/',q=r[2],x=re.sub('<[^>]+>',' ',r[3]+' '+r[4]+' '+r[5])) for r in R],ensure_ascii=False).replace('<','\\u003c')
-    beat=lambda a,b,h:f'<div class="beat" data-a="{a}" data-b="{b}">{h}</div>'
-    def world(k,line,pick): return f'<section class="world {k}"><div class="wrap"><div class="t"><h2>{CH[k]["n"][7:]}</h2><p>{line}</p><ul>'+''.join(f'<li><a href="/rules/{x}/">{by[x][2]}</a></li>' for x in pick)+f'</ul><a class="btn white" href="/{k}/">Open {CH[k]["n"][7:]}</a></div><img src="/img/scene/p-{k}.webp" width="1080" height="1270" loading="lazy" alt=""></div></section>'
-    return f'''<main><section class="film" data-src="/film/" aria-label="A short story, told as you scroll"><div class="stage"><picture><source media="(max-aspect-ratio:1/1)" srcset="/film/p/001.webp"><img src="/film/l/001.webp" alt="" fetchpriority="high" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture><canvas aria-hidden="true"></canvas>
-{beat(-1,.08,'<h1>There’s a rule for that.</h1><p>Plain answers for the moments when something feels off.</p><a class="btn" href="#ask">Look up a rule</a>')}
-{beat(.18,.33,'<p class="big">Her son calls. He’s crying.</p>')}
-{beat(.37,.51,'<p class="big">He needs $2,000. Now.</p><p>And please, don’t tell Dad.</p>')}
-{beat(.54,.66,'<p class="big">It isn’t her son.</p><p>It’s a copy of his voice, made with AI.</p>')}
-{beat(.70,.84,'<p class="big">But there’s a rule for that.</p>')}
-{beat(.885,2,'<p class="big">Hang up. Call him back.</p><p>Use the number you already know. That’s the advice from the <a href="https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes">FTC</a>. <a href="/rules/voice-clone-call/">Read the full rule</a></p>')}
-<div class="cue">Scroll to open the book<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></div></div></section>
-<section class="ask" id="ask"><div class="wrap"><h2>What happened to you?</h2><form class="find" role="search"><label for="q">Type a few words</label><input id="q" type="search" autocomplete="off" placeholder="Try “debt collector” or “flight”"><ul class="hits" id="hits" aria-live="polite">{"".join(f'<li><a class="{by[x][0]}" href="/rules/{x}/">{by[x][2]}</a></li>' for x in PICK)}</ul></form><script type="application/json" id="rules-data">{data}</script></div></section>
-<div>{world('ai','Use it well, and spot it when it’s used on you.',['voice-clone-call','what-not-to-paste'])}{world('money','Debt, cards, refunds and what companies owe you.',['lost-debit-card','debt-collector-hours'])}{world('work','Your pay, your rights and job offers that aren’t.',['pay-secrecy-handbook','job-sent-me-a-check'])}</div>
-<section class="slide money"><div class="wrap"><h2>Same $5,000 debt. You pick the payment.</h2><form id="debt"><p class="res" id="res" aria-live="polite"></p><input type="hidden" name="balance" value="5000"><input type="hidden" name="apr" value="22.36"><label for="pay">Drag to change your monthly payment</label><input type="range" id="pay" name="pay" min="110" max="600" step="10" value="200"></form>{BARS}<small>Example: 22.36% APR, the average for cards that charge interest (Federal Reserve G.19, Q3 2026). Minimum is 1% of the balance plus interest, at least $35. No new purchases or fees. Not financial advice.</small><a class="btn dark" href="/tools/debt-race/">Use your own numbers</a></div></section>
+    def door(k,line,pick): return f'<section class="book {k}"><h2>{CH[k]["n"][7:]}</h2><p>{line}</p><ul>'+''.join(f'<li><a href="/rules/{x}/">{by[x][2]}</a></li>' for x in pick)+f'</ul><a class="btn white" href="/{k}/">Open {CH[k]["n"][7:]}</a></section>'
+    return f'''<main><header class="hero"><div class="wrap"><div class="txt"><h1>There’s a rule for that.</h1><p class="lead">Plain answers on AI, money and work. What the rule is, what to say, and where it’s written.</p><form class="find" role="search"><label for="q">What happened to you?</label><input id="q" type="search" autocomplete="off" placeholder="Try “debt collector” or “flight”"><ul class="hits" id="hits" aria-live="polite">{"".join(f'<li><a class="{by[x][0]}" href="/rules/{x}/">{by[x][2]}</a></li>' for x in PICK)}</ul></form><script type="application/json" id="rules-data">{data}</script></div><div class="pic"><img src="/img/scene/hero.webp" width="1200" height="860" fetchpriority="high" alt="An origami fox steps into the light on a pop-up book, next to a worried mother and a paper scammer"></div></div></header>
+<div class="books">{door('ai','Use it well, and spot it when it’s used on you.',['voice-clone-call','what-not-to-paste'])}{door('money','Debt, cards, refunds and what companies owe you.',['lost-debit-card','debt-collector-hours'])}{door('work','Your pay, your rights and job offers that aren’t.',['pay-secrecy-handbook','job-sent-me-a-check'])}</div>
 <section class="show"><div class="wrap"><div class="h"><h2>Watch the rules at work</h2><p>Short stories. The people are made up. The rules aren’t.</p></div><div class="reel" tabindex="0" aria-label="Videos">{"".join(vid(v) for v in VIDS)}</div></div></section>
-<section class="sec wrap"><div class="h"><h2>Copy, paste, done</h2><p>Free, no sign-up. What you type stays in your browser.</p></div><div class="tools" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));grid-template-rows:none">{"".join(f'<a class="tool {t[0]}" style="grid-row:auto" href="/tools/{t[1]}/"><h3>{t[2]}</h3><p>{t[3]}</p><span>{t[4]}</span></a>' for t in TOOLS[1:])}</div></section>
-<section class="sec trust"><div class="wrap"><div><h2>How we check</h2><p>Virudo is founded and run by Abdelilah Ajhir. We make short videos and plain answers about AI, money and work for people in the United States.</p><p><a href="/about/">More about Virudo</a></p></div><ul><li><b>We start at the source.</b>Agencies such as the FTC, CFPB and NLRB, or the company’s own page. We link it every time.</li><li><b>We date every rule.</b>You can see when we last checked it.</li><li><b>We don’t make things up.</b>The people in our video stories are fictional. The rules are real. We don’t invent results or reviews, and we don’t promise income.</li><li><b>We fix mistakes.</b>Email hello@virudo.com and we’ll look at it.</li></ul></div></section></main>'''
+{mail_home()}<section class="sec wrap"><div class="h"><h2>Free tools</h2><p>No sign-up. What you type stays in your browser.</p></div>{toolgrid()}</section>
+<section class="sec wrap" style="padding-top:0"><div class="h"><h2>Articles</h2><a href="/articles/">All articles</a></div>{arts([next(a for a in A if a[0]==k) for k in CH])}</section>
+<section class="sec trust"><div class="wrap"><div><h2>How we check</h2><p>Virudo is founded and run by Abdelilah Ajhir. We make short videos and plain answers for people in the United States.</p><p><a href="/about/">More about Virudo</a></p></div><ul><li><b>We start at the source.</b>Agencies such as the FTC, CFPB and NLRB, or the company’s own page. We link it every time.</li><li><b>We date every rule.</b>You can see when we last checked it.</li><li><b>We don’t make things up.</b>The people in our video stories are fictional. The rules are real. We don’t promise income.</li></ul></div></section></main>'''
 def chan(k):
     c=CH[k]; nf='<p class="nf">Not financial advice. We explain how things work. We don’t tell you what to buy or sell.</p>' if k=='money' else ''
     tl=next(t for t in TOOLS if t[0]==k)
@@ -219,4 +219,4 @@ for k,b in bodies().items():
 (O/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://virudo.com/sitemap.xml\n')
 (O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{PUB if k in ('privacy','terms') else day(k.split('/')[1]) if k in ART else CHECKED}</lastmod></url>' for k in T)+'</urlset>\n')
 (O/'7c1e4f0b9a2d4863b5f7e0c8d1a96324.txt').write_text('7c1e4f0b9a2d4863b5f7e0c8d1a96324')
-(O/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/video/*\n  Cache-Control: public, max-age=604800\n\n/film/*\n  Cache-Control: public, max-age=604800\n')
+(O/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/video/*\n  Cache-Control: public, max-age=604800\n')
