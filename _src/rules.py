@@ -67,4 +67,10 @@ SAY=[('They ask for your salary number first','I’d like to learn more about th
 ('You get one more project','Happy to. Here’s what’s on my plate. Which one should I move down?','Now your boss picks the priority.'),
 ('You don’t know the answer','Good question. Let me check and get back to you by {time}.','Then do it.'),
 ('Someone takes credit for your idea','Glad it landed. When I put it together, I also planned {the next step}.','Calm, polite, and everyone heard it.'),
-('You want a raise','My role has grown. This year I did {result 1}, {result 2} and {result 3}. Can we talk about my pay?','Bring three results with numbers.')]
+('You want a raise','My role has grown. This year I did {result 1}, {result 2} and {result 3}. Can we talk about my pay?','Bring three results with numbers.'),
+('A coworker reports you to the boss','I’d rather go over the facts. Here’s what I worked on today. What part looks wrong to you?','Facts beat gossip. Don’t name anyone.'),
+('They ask you to keep working after you clock out','Sure. Should I clock back in first?','Friendly, and it’s on the record.'),
+('Someone keeps talking over you','Hold on, I want to finish this point. Then I’d like to hear yours.','Short, then keep going.'),
+('Your boss criticizes your work','I want to get this right. Can you show me one example of what you’d change?','You get something you can fix.'),
+('You need a sick day','I’m sick and can’t work today. I’ll check in tomorrow morning. {Name} has what they need for {task}.','Send it early. Skip the symptoms.'),
+('You’re quitting','I’m leaving. My last day is {date}. I’ll write up my open work so the handoff is easy.','Say it first, then put it in an email.')]
