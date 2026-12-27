@@ -77,7 +77,9 @@ def p_rules():
 def p_videos(): return '<main><section class="sec wrap"><div class="h"><h1 class="big">Videos</h1><p>Short stories with a real rule inside. The people are made up. The rules aren’t.</p></div><div class="reel grid">'+''.join(vid(v,'h2') for v in VIDS)+'</div></section></main>'
 TOOLS=[('money','letters','Ready-to-send letters','Seven letters for debt collectors, card charges, canceled flights and lost cards. Fill in the blanks and print.','Write my letter'),('money','debt-race','Debt race','Your card balance, two ways to pay it. See the years and the interest side by side.','Run your numbers'),('ai','bill-prompts','7 prompts for your bills','Find fees, forgotten subscriptions and the fine print.','Get the prompts'),('work','what-to-say','What to say at work','Calm answers for twelve awkward moments, from salary questions to a coworker who reports you.','Get the answers')]
 tcard=lambda t:f'<a class="tool {t[0]}" href="/{t[0]}/{t[1]}/"><h3>{t[2]}</h3><p>{t[3]}</p><span>{t[4]}</span></a>'
-BIG={'gemini-live-camera':('Free','camera and screen sharing'),'miss-klarna-payment':('$7','Klarna’s top late fee'),'unused-vacation-days':('3 states','ban “use it or lose it”'),'nano-banana-3':('1 thing','changed, the rest kept'),'free-google-ai-tools':('3 free','Google AI tools'),'christmas-week-prompts':('3','prompts to copy'),'401k-limit-2027':('$25,500','the 2027 limit'),'gift-card-rules':('5 years','before the money can expire'),'free-credit-reports':('$0','every week'),'fake-job-offers':('5 signs','the job is fake'),'free-certifications':('4 free','certifications'),'resume-words':('Delete','these 5 phrases')}
+# Pages merged into another one: (old path, new path).
+MOVED=[('money/free-credit-reports','rules/free-credit-reports')]
+BIG={'gemini-live-camera':('Free','camera and screen sharing'),'miss-klarna-payment':('$7','Klarna’s top late fee'),'unused-vacation-days':('3 states','ban “use it or lose it”'),'nano-banana-3':('1 thing','changed, the rest kept'),'free-google-ai-tools':('3 free','Google AI tools'),'christmas-week-prompts':('3','prompts to copy'),'401k-limit-2027':('$25,500','the 2027 limit'),'gift-card-rules':('5 years','before the money can expire'),'fake-job-offers':('5 signs','the job is fake'),'free-certifications':('4 free','certifications'),'resume-words':('Delete','these 5 phrases')}
 def tile(sl): return f'<div class="tile" aria-hidden="true">{BIG[sl][0]}<span>{BIG[sl][1]}</span></div>'
 def acard(a,eager=False):
     k,sl,t,d,alt,_=a
@@ -332,7 +334,7 @@ cards=''.join(f'<a class="btn dark {k}" href="/case/{CASES[k]["slug"]}/">Open {d
 # old tool addresses keep working
 for t in TOOLS: shutil.rmtree(O/'tools'/t[1],ignore_errors=True)
 (O/'tools/index.html').unlink(missing_ok=True)
-(O/'_redirects').write_text('/tools /tools/kit-or-systeme/ 302\n/tools/ /tools/kit-or-systeme/ 302\n'+''.join(f'/tools/{t[1]} /{t[0]}/{t[1]}/ 301\n/tools/{t[1]}/ /{t[0]}/{t[1]}/ 301\n' for t in TOOLS))
+(O/'_redirects').write_text('/tools /tools/kit-or-systeme/ 302\n/tools/ /tools/kit-or-systeme/ 302\n'+''.join(f'/tools/{t[1]} /{t[0]}/{t[1]}/ 301\n/tools/{t[1]}/ /{t[0]}/{t[1]}/ 301\n' for t in TOOLS)+''.join(f'/{a} /{b}/ 301\n/{a}/ /{b}/ 301\n' for a,b in MOVED))
 (O/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://virudo.com/sitemap.xml\n')
 (O/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://virudo.com/{k+"/" if k else ""}</loc><lastmod>{PUB if k=='terms' else day(k.split('/')[1]) if k in ART else MOD}</lastmod></url>' for k in T)+'</urlset>\n')
 (O/'7c1e4f0b9a2d4863b5f7e0c8d1a96324.txt').write_text('7c1e4f0b9a2d4863b5f7e0c8d1a96324')
