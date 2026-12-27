@@ -77,7 +77,7 @@ def p_rules():
 def p_videos(): return '<main><section class="sec wrap"><div class="h"><h1 class="big">Videos</h1><p>Short stories with a real rule inside. The people are made up. The rules aren’t.</p></div><div class="reel grid">'+''.join(vid(v,'h2') for v in VIDS)+'</div></section></main>'
 TOOLS=[('money','letters','Ready-to-send letters','Seven letters for debt collectors, card charges, canceled flights and lost cards. Fill in the blanks and print.','Write my letter'),('money','debt-race','Debt race','Your card balance, two ways to pay it. See the years and the interest side by side.','Run your numbers'),('ai','bill-prompts','7 prompts for your bills','Find fees, forgotten subscriptions and the fine print.','Get the prompts'),('work','what-to-say','What to say at work','Calm answers for twelve awkward moments, from salary questions to a coworker who reports you.','Get the answers')]
 tcard=lambda t:f'<a class="tool {t[0]}" href="/{t[0]}/{t[1]}/"><h3>{t[2]}</h3><p>{t[3]}</p><span>{t[4]}</span></a>'
-BIG={'nano-banana-3':('1 thing','changed, the rest kept'),'free-google-ai-tools':('3 free','Google AI tools'),'christmas-week-prompts':('3','prompts to copy'),'401k-limit-2027':('$25,500','the 2027 limit'),'gift-card-rules':('5 years','before the money can expire'),'free-credit-reports':('$0','every week'),'fake-job-offers':('5 signs','the job is fake'),'free-certifications':('4 free','certifications'),'resume-words':('Delete','these 5 phrases')}
+BIG={'gemini-live-camera':('Free','camera and screen sharing'),'miss-klarna-payment':('$7','Klarna’s top late fee'),'unused-vacation-days':('3 states','ban “use it or lose it”'),'nano-banana-3':('1 thing','changed, the rest kept'),'free-google-ai-tools':('3 free','Google AI tools'),'christmas-week-prompts':('3','prompts to copy'),'401k-limit-2027':('$25,500','the 2027 limit'),'gift-card-rules':('5 years','before the money can expire'),'free-credit-reports':('$0','every week'),'fake-job-offers':('5 signs','the job is fake'),'free-certifications':('4 free','certifications'),'resume-words':('Delete','these 5 phrases')}
 def tile(sl): return f'<div class="tile" aria-hidden="true">{BIG[sl][0]}<span>{BIG[sl][1]}</span></div>'
 def acard(a,eager=False):
     k,sl,t,d,alt,_=a
@@ -87,7 +87,7 @@ def article(a):
     k,sl,t,d,alt,b=a; c=CH[k]; more=[x for x in A if x[0]==k and x[1]!=sl][:2]
     mins=max(1,round(len(re.sub('<[^>]+>',' ',b).split())/220))
     nfa='<p class="nfa"><b>Not financial advice.</b> This is general information for education only.</p>' if k=='money' else ''
-    vid=f'<p><a class="btn ghost" href="{VIDEO[sl]}">Watch the video on TikTok</a></p>' if sl in VIDEO else ''
+    vid=f'<p><a class="btn ghost" href="{VIDEO[sl]}">Watch the video on {"YouTube" if "youtube.com" in VIDEO[sl] else "TikTok"}</a></p>' if sl in VIDEO else ''
     return f'''<main class="{k}"><article class="doc"><a class="k" href="/{k}/">{c["n"]}</a><h1>{t}</h1><p class="dek">{d}</p><p class="meta">{long(day(sl))}, {mins} min read</p>{nfa}
 {tile(sl)}
 {vid}{b}{promo()}<div class="follow"><b>Watch {c["n"]}</b>{links(k)}</div></article>

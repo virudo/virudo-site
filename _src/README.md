@@ -25,4 +25,4 @@ Plain HTML at the repo root is what Cloudflare serves. It is generated; do not h
 3. Save the screenshot and convert it to `img/<slug>.webp`.
 4. Add the ID below. Never use the same photo twice.
 
-Used IDs: 955405 (nano-banana-3), 7680748 (401k-limit-2027), 34972191 (gift-card-rules)
+Used IDs: 955405 (nano-banana-3), 7680748 (401k-limit-2027), 34972191 (gift-card-rules), and stills from Pexels videos 38410501 (gemini-live-camera), 7688135 (miss-klarna-payment), 17634301 (unused-vacation-days)
