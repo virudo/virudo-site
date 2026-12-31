@@ -1,3 +1,14 @@
+# Virudo now (since Dec 31, 2026)
+
+Home, `/inside/`, `/build/` and every free guide come from `python3 _src/site.py`. To add a guide:
+
+1. `_src/guides/<slug>.html`: copy an existing one. JSON on top (section, short link, name, PDF, `video` = YouTube ID), then `=====HERO` and `=====BODY`.
+2. `/<section>/<slug>/`: its images, plus `door.webp` (square, transparent) and `og.jpg` (1200x630).
+3. `/pdf/<name>.pdf`.
+4. Run the script. The libraries, home, "More free guides", short link and sitemap update themselves. Search appears from 8 guides.
+
+The older AI, Money and Work pages below still work and stay indexed. Do not run `build.py` any more: it would overwrite the home page.
+
 # How the site is built
 
 Plain HTML at the repo root is what Cloudflare serves. It is generated; do not hand-edit it.
