@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-US"><head><meta charset="utf-8"><title>What quoting costs you | Virudo Build</title>
+<meta name="description" content="Work out what unpaid quoting costs you each month, and whether an AI estimating app like QuoteIQ would pay for itself.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://virudo.com/build/"><meta property="og:type" content="website"><meta property="og:site_name" content="Virudo Build"><meta property="og:title" content="What quoting costs you | Virudo Build"><meta property="og:description" content="Work out what unpaid quoting costs you each month, and whether an AI estimating app like QuoteIQ would pay for itself."><meta property="og:url" content="https://virudo.com/build/"><meta property="og:image" content="https://virudo.com/build/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1a47c8"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Arc;src:url(/fonts/arc.woff2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Gro;src:url(/fonts/sgb.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Gro;src:url(/fonts/sgm.woff2) format('woff2');font-weight:500;font-display:swap}
+:root{--blu:#0b1f66;--roy:#1a47c8;--yel:#FFC21A;--ink:#111a3d}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:500 17px/1.5 Gro,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:900 clamp(33px,8.4vw,60px)/1.04 Arc,sans-serif;margin:0;text-wrap:balance}h2{font-size:clamp(29px,6.6vw,44px)}
+h3{font:700 21px/1.25 Gro,sans-serif;margin:0}p{margin:0;max-width:62ch}a{color:inherit}
+.w{max-width:1140px;margin:auto;padding-inline:20px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border-radius:12px;background:var(--yel);color:#14163a;font:700 18px/1.2 Gro;text-decoration:none;text-align:center}
+.go.d{background:var(--blu);color:#fff}
+:focus-visible{outline:3px solid #ff7a1a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<style>
+.hero{background:var(--roy) linear-gradient(#ffffff17 1px,#0000 1px) 0 0/28px 28px;background-image:linear-gradient(#ffffff17 1px,#0000 1px),linear-gradient(90deg,#ffffff17 1px,#0000 1px);background-size:28px 28px;color:#fff;padding-bottom:56px}
+.top{display:flex;align-items:center;gap:9px;height:66px;font:700 23px Gro}.top a{display:flex;align-items:center;gap:9px;text-decoration:none}
+.g{display:grid;gap:26px;padding-top:18px}.lead{display:grid;gap:16px;align-content:center}.lead p{font-size:19px}
+.sheet{background:#fff;color:var(--ink);border-radius:6px;padding:22px 20px 24px;box-shadow:0 22px 50px #06124466;border-top:14px solid var(--yel)}
+.sheet .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.sheet .h b{font:900 25px Arc}.sheet .h span{font-size:15px}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:14px 0 6px;border-bottom:1px solid #cfd5ea;align-items:baseline}
+.row output{font:700 20px Gro}.row input{grid-column:1/3}
+input[type=range]{appearance:none;width:100%;height:40px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:#d6def8}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:#d6def8}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--roy);border:4px solid #fff;box-shadow:0 1px 5px #0006}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--roy);border:4px solid #fff;box-shadow:0 1px 5px #0006}
+.tot{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:18px}.tot span{font-weight:700;line-height:1.25}.tot output{font:900 clamp(38px,11vw,56px)/1 Arc;color:var(--roy)}
+.sheet small{display:block;font-size:14px;margin-top:10px;color:#4a5378}
+@media(min-width:900px){.g{grid-template-columns:1fr 1fr;gap:56px;padding-top:34px}.hero{padding-bottom:80px}}
+</style>
+<div class="hero"><div class="w"><header class="top"><a href="/"><svg width="30" height="31" viewBox="290 280 500 520" fill="none" stroke-width="92" stroke-linecap="round" aria-hidden="true"><path d="M735 332 540 747" stroke="#8fb0ff"/><path d="M345 332 540 747" stroke="#fff"/><path d="M540 449V700" stroke="#FFC21A"/></svg>virudo build</a></header>
+<div class="g"><div class="lead"><h1>Nobody pays you to write quotes.</h1><p>Move the sliders to your own week. The sheet adds up what that unpaid time is worth.</p></div>
+<div class="sheet"><div class="h"><b>Estimate</b><span>Billed to: you</span></div>
+<div class="row"><label for="q">Quotes you write a week</label><output id="oq" for="q"></output><input type="range" id="q" min="1" max="30" value="6"></div>
+<div class="row"><label for="m">Minutes on each one</label><output id="om" for="m"></output><input type="range" id="m" min="10" max="180" step="5" value="45"></div>
+<div class="row"><label for="r">What your hour is worth</label><output id="or" for="r"></output><input type="range" id="r" min="25" max="200" step="5" value="65"></div>
+<div class="tot"><span>Unpaid quoting,<br>every month</span><output id="tot" for="q m r"></output></div>
+<small>Starts with example numbers. A month is counted as 4.33 weeks.</small></div></div></div></div>
+
+<style>
+.pay{background:var(--yel);color:#14163a;padding:54px 0}.pay .w{display:grid;gap:22px}
+.seg{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.seg legend{font-weight:700;margin-bottom:10px;padding:0}
+.seg label{cursor:pointer}.seg input{position:absolute;opacity:0}.seg span{display:grid;place-items:center;min-width:62px;height:50px;padding:0 14px;border:2px solid #14163a;border-radius:12px;font-weight:700}
+.seg input:checked+span{background:#14163a;color:#fff}.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.big{font:900 clamp(60px,20vw,120px)/.95 Arc;white-space:nowrap}.big i{font:700 clamp(20px,5vw,30px) Gro}
+.pay p{font-size:19px}
+@media(min-width:900px){.pay .w{grid-template-columns:1fr 1fr;column-gap:56px;align-items:center}.pay h2{grid-column:1/3}}
+</style>
+<section class="pay"><div class="w"><h2>When does an AI quoting app pay for itself?</h2>
+<div style="display:grid;gap:18px"><p>Take QuoteIQ. You send a photo or a description of the job and it drafts the estimate. Then you fix it and send it.</p>
+<fieldset class="seg"><legend>How many people need a login?</legend><label><input type="radio" name="u" id="u0" value="0" checked><span>Just me</span></label><label><input type="radio" name="u" id="u1" value="1"><span>2</span></label><label><input type="radio" name="u" id="u2" value="2"><span>3 or 4</span></label><label><input type="radio" name="u" id="u3" value="3"><span>5 to 10</span></label></fieldset></div>
+<div aria-live="polite"><div class="big"><span id="be"></span> <i>min per quote</i></div><p id="bt" style="margin-top:12px"></p></div>
+<div style="display:grid;gap:8px;justify-items:start"><a class="go d" rel="sponsored noopener" href="https://admin-quoteiq.web.app/register?via=abdelilah">See the 14-day trial</a><span style="font-size:15px">Affiliate link. Virudo earns a commission if you subscribe.</span></div>
+</div></section>
+
+<style>
+.fit{padding-block:58px;display:grid;gap:26px}.two{display:grid;gap:30px}.two ul{list-style:none;padding:0;margin:12px 0 0}.two li{padding:13px 0;border-top:2px solid #dfe4f5}
+@media(min-width:800px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+.note{font-size:15px;color:#4a5378}
+</style>
+<section class="fit w"><h2>Get it if you work alone. Look twice if you run crews.</h2>
+<div class="two"><div><h3>It suits you if</h3><ul><li>You do service work: painting, roofing, plumbing, electrical, landscaping, handyman jobs.</li><li>You want quotes, scheduling, invoices and payments in one app.</li><li>You want AI estimating on the cheapest plan, not only the big ones.</li></ul></div>
+<div><h3>Skip it if</h3><ul><li>You bill long projects in stages. One review found no progress billing or change orders.</li><li>Your bookkeeper edits invoices in QuickBooks. That sync is reported to run one way only.</li><li>You can’t risk downtime. A few users report crashes and login trouble.</li></ul></div></div>
+<p class="note">We have not run QuoteIQ on a live job. Prices and features come from <a href="https://myquoteiq.com/pricing/">QuoteIQ’s pricing page</a>. The drawbacks come from <a href="https://fieldcamp.ai/reviews/quoteiq/">a review by FieldCamp</a>, which sells a competing app. Checked December 30, 2026.</p></section>
+
+<style>
+.try{background:var(--blu);color:#fff;padding:58px 0 62px}.try .w{display:grid;gap:26px}
+.try ol{margin:0;padding:0;list-style:none;display:grid;gap:22px;counter-reset:a}.try li{counter-increment:a;display:grid;grid-template-columns:46px 1fr;gap:14px}.try li::before{content:counter(a);width:46px;height:46px;border-radius:50%;background:#fff;color:var(--blu);display:grid;place-items:center;font:900 22px Arc}
+.try li p{margin-top:4px;color:#dbe4ff}.cta{display:grid;gap:12px;justify-items:start}.cta p{font-size:15px;color:#dbe4ff}
+@media(min-width:900px){.try ol{grid-template-columns:repeat(3,1fr);gap:32px}.try li{grid-template-columns:1fr;align-content:start}}
+footer{background:#071447;color:#dbe4ff;padding:30px 0 38px;font-size:15px}footer .w{display:grid;gap:12px}footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}footer nav a{padding:10px 0}
+</style>
+<section class="try"><div class="w"><h2>Test it on a job you already finished</h2>
+<ol><li><div><h3>Pick an old job</h3><p>One where you know the real cost, down to the dump fees.</p></div></li><li><div><h3>Let the AI quote it</h3><p>Give it the same photos you had. Don’t help it.</p></div></li><li><div><h3>Compare line by line</h3><p>Look for what it forgot: demo, disposal, permits, protection. That tells you if you can trust it.</p></div></li></ol>
+<div class="cta"><a class="go" rel="sponsored noopener" href="https://admin-quoteiq.web.app/register?via=abdelilah">Try QuoteIQ free for 14 days</a><p>Affiliate link: Virudo earns a commission if you subscribe. The trial asks for a card. If it’s not for you, cancel before day 14.</p></div></div></section>
+<footer><div class="w"><nav aria-label="More"><a href="/">Virudo</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@virudo.com">hello@virudo.com</a></nav><p>General information, not business or financial advice. Virudo is not part of QuoteIQ. © 2026 Virudo Digital Media.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),P=[['Essentials',29.99],['Beginner',99.99],['Pro',199.99],['Elite',299.99]],usd=n=>'$'+Math.round(n).toLocaleString('en-US'),K='virudo-quote';
+const run=()=>{const q=+$('q').value,m=+$('m').value,r=+$('r').value,p=P[document.querySelector('[name=u]:checked').value];
+$('oq').textContent=q;$('om').textContent=m;$('or').textContent='$'+r;const t=q*4.33*m/60*r;$('tot').textContent=usd(t);
+const n=Math.max(1,Math.ceil(p[1]/(q*4.33*r)*60));$('be').textContent=n;
+$('bt').textContent=n>m?`Your plan would be ${p[0]}, $${p[1]} a month. To cover that it would have to save more time than you spend now. At this volume, don’t buy it.`:`Your plan would be ${p[0]}, $${p[1]} a month. If it saves you ${n} ${n==1?'minute':'minutes'} of the ${m} you spend on each quote, it’s paid for. Anything past that is yours.`;
+try{localStorage.setItem(K,JSON.stringify([q,m,r]))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)['q','m','r'].forEach((k,i)=>$(k).value=s[i])}catch(e){}
+document.addEventListener('input',run);run();
+}</script></body></html>
